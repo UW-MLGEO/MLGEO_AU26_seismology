@@ -1,0 +1,26 @@
+{
+  "recipes": {
+    "MLP": {
+      "family": "MLP",
+      "hidden": 256,
+      "lr": 0.001,
+      "batch_size": 64,
+      "dropout": 0.1
+    },
+    "CNN": {
+      "family": "CNN",
+      "hidden": 16,
+      "lr": 0.003,
+      "batch_size": 64,
+      "dropout": 0.1
+    },
+    "LSTM": {
+      "family": "LSTM",
+      "hidden": 32,
+      "lr": 0.003,
+      "batch_size": 64,
+      "dropout": 0.1
+    }
+  },
+  "best_family": "MLP"
+}

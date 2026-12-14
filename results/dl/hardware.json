@@ -1,0 +1,9 @@
+{
+  "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "cpu_threads": 6,
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce GTX 1660 SUPER",
+  "torch": "2.14.1",
+  "peak_memory_GB": 2.316956,
+  "peak_gpu_memory_GB": 0.22941696
+}
