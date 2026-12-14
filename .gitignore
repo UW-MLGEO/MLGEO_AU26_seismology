@@ -7,6 +7,8 @@ data/
 *.hdf5
 *.hf
 *.csv
+# Keep the deep learning result tables (required with the submission)
+!results/dl/*.csv
 
 # Python cache
 __pycache__/

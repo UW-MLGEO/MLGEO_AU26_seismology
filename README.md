@@ -98,6 +98,42 @@ Run the data notebooks first (`Download_Data.ipynb` and `data_cleaning.ipynb`, s
   - The final model trains in about 1 s and predicts in about 6 ms per recording, and the full catalog can be reprocessed in under a minute.
   - In real time, the main delay is waiting for data: the features need about 60 s of signal after the P arrival.
 
+## Final Project: Deep Learning (DL)
+
+The DL part predicts the same target (earthquake magnitude) on the same time-based test set as the CML part, using an MLP, a 1-D CNN and an LSTM.
+
+### Reproducing the analyses
+
+First run the data notebooks and `notebooks/Model_Training_Assessment.ipynb` (it writes `data/ai_ready/waveform_features.parquet`). Then run these notebooks top to bottom, in order:
+
+| Order | Notebook | What it does | Approx. run time* |
+| :--- | :--- | :--- | :--- |
+| 1 | `notebooks/DL_1_Data_Prep.ipynb` | Time split, waveform windows around the P pick, scaling, LSTM envelopes, MLP features; writes `dl_inputs.npz`, `dl_meta.parquet` and `dl_config.json` to `data/ai_ready/` | ~1 min |
+| 2 | `notebooks/DL_2_Model_Training.ipynb` | Three networks, hyperparameter search, learning curves, one failed run, ablation, physics-informed loss and 5 seeds per network | ~10 min on a GPU; estimated 2-3 hours on a CPU |
+| 3 | `notebooks/DL_3_Evaluation.ipynb` | Comparison with HistGradientBoosting (HGB), M ≥ 3 and unseen stations, ensemble uncertainty, figures and compute cost | ~1 min |
+
+\*On a 6-core desktop with 8 GB RAM and a GTX 1660 SUPER. `DL_2` uses a GPU if PyTorch finds one and the CPU otherwise. The Pixi and Conda environments above normally install a CPU-only PyTorch, so GPU training needs a CUDA build of PyTorch. Scores can differ slightly between CPU and GPU.
+
+Weights, training logs and metrics are saved in `results/dl/`.
+
+### Key findings
+
+| Model | Test RMSE |
+| :--- | ---: |
+| MLP on the 23 CML features (5-seed ensemble) | 0.409 |
+| HGB, trained on train + validation (the CML result) | 0.415 |
+| HGB, trained on train only (same recordings as the networks) | 0.426 |
+| 1-D CNN on the waveform (5-seed ensemble) | 0.483 |
+| LSTM on the envelope (5-seed ensemble) | 0.541 |
+| Always guessing the training mean | 0.717 |
+
+- **The MLP and the CML model are tied.** The MLP is slightly better when both learn from the same recordings, but the difference from the 0.415 CML result is within the bootstrap range.
+- **Features beat raw waveforms here.** The CNN and LSTM see only 30 s after the P arrival, while the features also use later signal and the S pick.
+- **Weak spots.** Every model underestimates M ≥ 3 events (49 test recordings from 12 events) and has higher error at unseen stations.
+- **Labels to check.** The 115 test recordings cataloged as exactly M 0.0 cause 32% of the MLP's squared error. Some may be missing magnitudes, which is not confirmed.
+
+The code and draft text in the DL notebooks were written with Claude Code; see the disclosure at the end of `DL_3_Evaluation.ipynb`.
+
 ## Favorite Earth Science Topics:
 
 - Volcanology
