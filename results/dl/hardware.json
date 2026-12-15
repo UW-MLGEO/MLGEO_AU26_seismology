@@ -1,9 +1,11 @@
 {
-  "machine": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
-  "cpu_threads": 6,
-  "device": "cuda",
-  "gpu": "NVIDIA GeForce GTX 1660 SUPER",
-  "torch": "2.14.1",
-  "peak_memory_GB": 2.316956,
-  "peak_gpu_memory_GB": 0.22941696
+  "machine": "macOS-26.6.2-arm64-arm-64bit",
+  "cpu_threads": 12,
+  "device": "cpu",
+  "gpu": null,
+  "torch": "2.13.0",
+  "peak_memory_GB": 668.54912,
+  "peak_gpu_memory_GB": 0.0,
+  "validation": "5-fold event-grouped development CV",
+  "test": "fixed newest 15% of events"
 }
