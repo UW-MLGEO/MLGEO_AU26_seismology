@@ -190,15 +190,6 @@ I asked the assistant to generate EDA scripts, PCA dimensionality reduction rout
 3. What would you suggest to improve this assignment so it meets its learning goals?
 I recommend providing explicit guidelines early on regarding how raw HDF5 binary data interacts with tabular Parquet metadata would reduce initial pathing and datatype confusion.
 
-## Final Reflections 
-
-### Meredith
-
-1. In this assignment, I learned how to effectively use ML and DL models. I also felt like I really understood how to do training/validation/test splits in this, especially in `notebooks/DL_2_Model_Training.ipynb`. This was also my first time using deep learning methods, so learning how to use those when compared to machine learning was interesting. I felt like DL really focused more on the structure and took a lot more code to create than ML methods. 
-
-2. I asked for a lot of clarifying questions on the code of the deep learning. For example, `print(CNN()(X["CNN"][:4], amp[:4]).shape)` confused me, since while it created a CNN it did not appear to put anything into it. However, now I know it is a test to ensure that our CNN can input 4 waveforms and output 4 magnitudes. Additionally, I did not know that you could use a recipe to find the best hyperparameter tunings from a set list. Due to this, I was asking the AI for help on understanding the code and it's reason for being there. From this, I learned that it is a method to limit the amount of processing power required and to speed up programs. I asked if it would recommend using this or an exhaustive search to find the optimal parameters. It said to keep the code as it was, but I did not feel that our 9 total options were enough. Due to this, I continued prompting the AI and it said that it likely was not enough options to be as accurate as it could be, and that the dropout rate only tested 1 number. I then added another set of recipes based on the results from the previous set in order to test our options more exhaustively while still saving processing power and time. 
-
-3. I feel that spending a little more time in class over DL methods would have been helpful. I feel like I understand machine learning methods very well, but deep learning is still confusing for me. I also was slightly confused on which section of our research paper the points in "Content & Research Quality" should be in. 
 
 ## Licensing
 
