@@ -20,7 +20,7 @@ This code will install and prepare the code to be run.
 Clone and prepare the repository:
 
 ```bash
-git clone [https://github.com/UW-MLGEO/MLGEO_AU26_seismology.git](https://github.com/UW-MLGEO/MLGEO_AU26_seismology.git)
+git clone https://github.com/UW-MLGEO/MLGEO_AU26_seismology.git
 cd MLGEO_AU26_seismology
 git pull
 ```
@@ -66,7 +66,7 @@ To run the pipeline notebooks:
     - notebooks/dimensionality_reduction.ipynb
     - the modeling notebooks, ending with notebooks/conclusions.ipynb (order and run times are in the Final Project section below)
 4. Smoke Test
-    - /scripts/smoke_test.py
+    - Run `pixi run smoke` from the repository root
 
 The download and cleaning steps can also be run from the terminal. These scripts run the code in `Download_Data.ipynb` and `data_cleaning.ipynb`:
 
@@ -135,14 +135,16 @@ Weights, training logs and metrics are saved in `results/dl/`.
 
 | Model | Test RMSE |
 | :--- | ---: |
-| MLP on the 23 CML features (5-seed ensemble) | 0.409 |
+| MLP on the 23 CML features (5-seed ensemble) | 0.396 |
+| Random Forest | 0.415 |
 | HGB, trained on train + validation (the CML result) | 0.415 |
-| HGB, trained on train only (same recordings as the networks) | 0.426 |
-| 1-D CNN on the waveform (5-seed ensemble) | 0.483 |
-| LSTM on the envelope (5-seed ensemble) | 0.541 |
-| Always guessing the training mean | 0.717 |
+| kNN (k=10) | 0.429 |
+| Ridge | 0.432 |
+| 1-D CNN on the waveform (5-seed ensemble) | 0.543 |
+| LSTM on the envelope (5-seed ensemble) | 0.570 |
+| Always guessing the training mean | 0.716 |
 
-- **The MLP and the CML model are tied.** The MLP is slightly better when both learn from the same recordings, but the difference from the 0.415 CML result is within the bootstrap range.
+- **The 5-seed MLP ensemble outperforms the CML models.** Trained on the full development set, the 5-seed MLP ensemble reaches a test RMSE of 0.396 (MAE 0.285, R² 0.694), improving on the 0.415 HGB result.
 - **Features beat raw waveforms here.** The CNN and LSTM see only 30 s after the P arrival, while the features also use later signal and the S pick.
 - **Weak spots.** Every model underestimates M ≥ 3 events (49 test recordings from 12 events) and has higher error at unseen stations.
 - **Labels to check.** The 115 test recordings cataloged as exactly M 0.0 cause 32% of the MLP's squared error. Some may be missing magnitudes, which is not confirmed.
@@ -190,19 +192,6 @@ The full unedited agent evaluation report is saved in `AI_logs/final_repo_review
 Upon auditing the agent's evaluation, the agent claimed in Section 1.2 that `notebooks/DL_1_Data_Prep.ipynb` explicitly requires `notebooks/Model_Training_Assessment.ipynb` to generate features first, and warned that later notebooks depend on untracked prerequisite artifacts from earlier notebooks. This claim is factually incorrect. By directly inspecting the data-loading and feature-extraction cells in `DL_1_Data_Prep.ipynb`, we verified that `DL_1` is completely self-contained: it reads directly from `data/clean/metadata_clean.parquet` and `data/raw/waveforms.hdf5`, computes its own waveform tensors and summary features, and saves them to `data/ai_ready/dl_prep/`. The only link to `Model_Training_Assessment.ipynb` is that `DL_3_Evaluation.ipynb` uses the tuned classical hyperparameters reported in `Model_Training_Assessment.ipynb` when refitting classical baselines (`Ridge`, `kNN`, `Random Forest`, and `HistGradientBoosting`) for side-by-side comparison.
 
 In addition, the agent omitted our primary scientific reproducibility safeguard in Sections 1.4 and 1.5. While the review focused heavily on software-engineering wrappers (`pixi` tasks, SHA-256 checksums, and docstrings), it failed to note that both `Model_Training_Assessment.ipynb` and `DL_1_Data_Prep.ipynb` explicitly audit and reject the legacy `data/ai_ready/partitions.parquet` split—which leaked 1,230 shared earthquake events across train and test—and enforce hard assertions guaranteeing zero `event_id` overlap and strict temporal separation (`2002–May 8, 2007` development vs. `May 9, 2007–2008` test). Finally, the agent accurately identified that `README.md` lacked a top-level repository map and still displayed the Phase 1 dataset-only evaluation matrix, both of which were corrected in this update.
-
-
-## Reflections and Future Directions
-
-1. What did you learn from this exercise?
-I learned how earth science domain constraints dictate machine learning pipeline design. In notebooks/prepare_ai_ready_data.ipynb , partitioning data by station ID rather than random row splitting prevents models from memorizing specific site responses and subsurface path features, ensuring true evaluation on unseen geographic location.
-
-2. What did you learn from interacting with agents or chatbots?
-I asked the assistant to generate EDA scripts, PCA dimensionality reduction routines, and rubric score tables. The tool excelled at syntax generation and data formatting, however, it struggled with directory nesting. Duplicate data/ai_ready/data/ai_ready/ paths were created and a score of 2 on criteria B3 was given without verifying wheteher instrumental noise models actually existed  in the repository. I discovered this by inspecting the filesystem and reading the code line by line.
-
-3. What would you suggest to improve this assignment so it meets its learning goals?
-I recommend providing explicit guidelines early on regarding how raw HDF5 binary data interacts with tabular Parquet metadata would reduce initial pathing and datatype confusion.
-
 
 ## Licensing
 
