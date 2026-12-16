@@ -78,7 +78,11 @@ Run the data notebooks first (`Download_Data.ipynb` and `data_cleaning.ipynb`, s
 | 2 | `notebooks/AutoML_Hyperparameter_Tuning.ipynb` | Mean baseline, then Ridge, Random Forest, Extra Trees, HistGradientBoosting and MLP compared and tuned with `RandomizedSearchCV` | ~20 min |
 | 3 | `notebooks/Model_Training_Assessment.ipynb` | Feature extraction, cross-validation scheme comparison, model selection, learning curves, bootstrapping, bagging, subset/generality tests and the single test-set evaluation; writes `data/ai_ready/waveform_features.parquet` | ~10 min (longer the first time, while features are extracted) |
 | 4 | `notebooks/Computational_Time_Analysis.ipynb` | Training/prediction timing, hyperparameter speed sweeps, time vs. accuracy, deployment estimates; Section 6 needs the feature file from notebook 3 | ~20 min |
-| 5 | `notebooks/conclusions.ipynb` | Refits the final model and plots test-set error by epicenter (interactive map), signal-to-noise ratio and magnitude; also times single-recording predictions. Reuses the feature file from notebook 3, and the map background needs internet access | ~1-5 min |
+| 5 | `notebooks/DL_1_Data_Prep.ipynb` | Preparing data for deep learning. | ~9 sec |
+| 6 | `notebooks/DL_2_Model_Training.ipynb` | Mean baseline, then MLP, then CNN, then LSTM | ~2 hours | 
+| 7 | `notebooks/DL_3_Evaluation.ipynb` | Evaluated all models on test set and final time analysis. | ~1 min | 
+| 8 | `notebooks/conclusions.ipynb` | Refits the final model and plots test-set error by epicenter (interactive map), signal-to-noise ratio and magnitude; also times single-recording predictions. Reuses the feature file from notebook 3, and the map background needs internet access | ~1-5 min |
+
 
 \*On a 6-core desktop CPU with 8 GB RAM. Close other notebooks while running notebook 4, since it measures wall-clock time.
 
