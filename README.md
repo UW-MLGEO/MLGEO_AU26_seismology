@@ -42,6 +42,17 @@ conda activate MLGEO_AU26_seismology
 python -m ipykernel install --user --name MLGEO_AU26_seismology --display-name "Python (Pixi MLGEO)"
 ```
 
+## Repository Structure
+
+| Path | Purpose |
+| :--- | :--- |
+| `notebooks/` | Data download, cleaning, exploratory analysis, classical ML (`Model_Training_Assessment.ipynb`), and deep learning (`DL_1`–`DL_3`) notebooks |
+| `scripts/` | CLI wrappers (`download_data.py`, `clean_data.py`), notebook runner (`run_notebook.py`), and environment smoke test (`smoke_test.py`) |
+| `data/` | Staged local data directories (`raw/`, `clean/`, `ai_ready/`); raw HDF5/Parquet files are gitignored due to size (6.3 GB) |
+| `results/dl/` | Saved 5-seed PyTorch model weights, test metrics, learning curves, and evaluation figures |
+| `AI_logs/` | Agentic AI repository reviews (`final_repo_review.md`, `agent_eval.md`) and session documentation |
+
+
 ## Running the Code
 
 To run the pipeline notebooks:
@@ -143,41 +154,43 @@ The code and draft text in the DL notebooks were written with Claude Code; see t
 - Volcanology
 - Seismology
 
-# AI Agent Dataset Evaluation Report
+# AI Agent Repository Evaluation Report
 
 ## Evaluation Matrix
 
 | Criterion | Score | Evidence Quoted | Notes / Missing Elements |
 | :--- | :---: | :--- | :--- |
-| **A1 Provenance** | 2 | `data/ai_ready/description.yml` (lines 1-2, 4, 17) | PNSN/UW Seismology Lab attribution, CC-BY-4.0 license, and catalog citation present. |
-| **A2 Homogenization** | 2 | `data/ai_ready/description.yml` (lines 18-21) | Uniform 100 Hz sampling rate, 15s duration (1500 samples), 3-component counts, UTC time base. |
-| **A3 Quality and gaps** | 2 | `data/clean/DATASET_SUMMARY.md` | Dead channels, NaNs, and sentinel values rejected during cleaning phase. |
-| **A4 Structure and metadata** | 2 | `data/ai_ready/description.yml` (lines 22-39) | Machine-readable YAML manifest detailing array shapes `[3, 1500]` and variable schema. |
-| **B1 Diversity** | 2 | `data/ai_ready/description.yml` (lines 8-11) | Covers 281 independent stations, 8,055 unique events, and 6 regional networks. |
-| **B2 Distribution** | 2 | `notebooks/EDA.ipynb` | Magnitude range 0.0–4.8 ($M \ge 3.0$ rare tail isolated at 329 records / 1.77%). |
-| **B3 Noise** | 2 | `notebooks/Prepare_AI_Ready_Data.ipynb` | Windowed SNR calculations on pre-P noise vs. signal windows. |
-| **B4 Augmentation** | 2 | `README.md` | Defined physical validity constraints (phase shifting vs. cross-channel shuffling). |
-| **B5 Labels** | 2 | `data/ai_ready/description.yml` (line 3) | Analyst-reviewed PNSN catalog picks and magnitude determinations. |
-| **B6 Dimensionality** | 2 | `notebooks/Dimensionality_Reduction.ipynb` | $N=18640, D=4500$. PCA shows 2 components capture >97% of overall variance. |
-| **B7 Partitioning** | 2 | `data/ai_ready/partitions.parquet` | Geographic station-holdout splits (85% train / 10% test / 5% val) by independent unit. |
+| **1.1 Environment and setup** | 5.0 / 5 | `README.md` (lines 28–43), `pixi.toml` (lines 8, 11–24), `pixi.lock`, `environment.yml` (lines 1–19) | Pixi and Conda environments declared with lockfile; `pixi run smoke` passed. Minor README copy-paste issues (nested Markdown link in clone command; missing `pixi run smoke` command). |
+| **1.2 Run instructions and sequence** | 4.0 / 5 | `README.md` (lines 45–56, 71–84, 109–117), `notebooks/DL_1_Data_Prep.ipynb` (lines 21–23), `scripts/run_notebook.py` (lines 9–22) | Clear notebook run order tables and CLI wrappers for download/cleaning; lacks a single end-to-end `pixi` pipeline target across all 13 notebooks. |
+| **1.3 Data access and provenance** | 3.5 / 5 | `data/ai_ready/description.yml` (lines 1–39), `notebooks/Download_Data.ipynb` (lines 93–113), `data/clean/DATASET_SUMMARY.md` (lines 7–9) | PNSN/UW provenance, CC-BY-4.0 license, and automated Drive download script present; raw 6.3 GB HDF5 is gitignored and lacks SHA-256 checksum verification. |
+| **1.4 Complete notebooks and scripts** | 3.5 / 5 | `notebooks/Model_Training_Assessment.ipynb` (lines 176–182, 409–421), `notebooks/DL_1_Data_Prep.ipynb` (lines 596–604), `notebooks/DL_2_Model_Training.ipynb` (lines 2309–2323) | Full classical and deep-learning pipelines with cached intermediate artifacts and saved 5-seed weights; earlier EDA/prep notebooks rely on manual execution order without an automated dependency graph. |
+| **1.5 Reproducible outputs** | 4.0 / 5 | `results/dl/`, `notebooks/DL_2_Model_Training.ipynb` (lines 2309–2325), `notebooks/DL_3_Evaluation.ipynb` (lines 1089–1093) | Seeded multi-seed weights, CSV/JSON metrics, learning curves, evaluation plots, and hardware metadata saved; lacks a single run manifest tying commit hashes to output files. |
+| **2.1 Clear folder structure** | 5.0 / 5 | `notebooks/`, `scripts/`, `data/` (`raw/`, `clean/`, `ai_ready/`), `results/dl/`, `AI_logs/` | Clean separation of code, staged datasets, model outputs, and AI audit logs; README lacked a concise top-level directory map. |
+| **2.2 Intuitive file and folder names** | 4.0 / 5 | `notebooks/DL_1_Data_Prep.ipynb`, `notebooks/DL_2_Model_Training.ipynb`, `notebooks/DL_3_Evaluation.ipynb`, `results/dl/` | Sequential DL notebooks and output filenames clearly reflect workflow order; minor casing inconsistency between earlier lowercase notebooks (`data_cleaning.ipynb`) and later title-case notebooks. |
+| **2.3 Clear README overview** | 3.0 / 5 | `README.md` (lines 1–12, 71–137), `AI_logs/README.md` (lines 11–16) | Thorough setup, run-order tables, and modeling findings; lacked a short repository map and still contained the Phase 1 dataset-only evaluation report. |
+| **3.1 README project and setup docs** | 4.5 / 5 | `README.md` (lines 1–12, 28–43, 71–137), `pixi.toml` (lines 11–24), `environment.yml` (lines 5–19) | Explains scientific objective, data source, dependencies, runtimes, and hardware caveats; could add Pixi installation link and explicit 6.3 GB disk requirement. |
+| **3.2 Code and notebook commentary** | 3.5 / 5 | `notebooks/DL_1_Data_Prep.ipynb` (lines 7–23), `notebooks/Model_Training_Assessment.ipynb` (lines 126–181), `scripts/run_notebook.py` (lines 1–18) | Detailed section headers and geophysical rationale in `Model_Training_Assessment.ipynb` and `DL_1`–`DL_3`; earlier Phase 1 notebooks have sparse Markdown commentary. |
+| **3.3 Functions have docstrings** | 2.0 / 5 | `scripts/run_notebook.py` (lines 9–10), `notebooks/DL_2_Model_Training.ipynb` (lines 591–594), `notebooks/Model_Training_Assessment.ipynb` (line 126) | Module docstrings present in CLI scripts and `set_seed`; core notebook helper functions (`trace_features`, `bootstrap_metrics`, `make_time_split`, `cut_window`) lack formal docstrings. |
 
 ## Lowest Scores / Author Recommendations
-1. **B3 Noise:** Provide explicit sensor transfer function response curves alongside windowed SNR.
-2. **B5 Labels:** Include formal analyst pick variance/uncertainty estimates in seconds.
-3. **A2 Homogenization:** Add explicit metadata flags tracking historical instrument updates across station operational lifespans.
+1. **3.3 Function Docstrings (2.0 / 5):** Add Google- or NumPy-style docstrings specifying inputs, shapes, and units to core helper functions (`trace_features`, `bootstrap_metrics`, `make_time_split`, `cut_window`, and `run_smoke_test`).
+2. **2.3 README Overview & Discoverability (3.0 / 5):** Add a concise repository directory map at the top of `README.md`, fix the Markdown-formatted `git clone` link in the setup block, and replace the Phase 1 dataset evaluation with this full-repository review.
+3. **1.3 & 1.4 End-to-End Automation and Checksums (3.5 / 5):** Add SHA-256 checksum verification to `scripts/download_data.py` for the 6.3 GB `waveforms.hdf5` file and define staged `pixi` tasks (`download`, `clean`, `cml`, `dl`) so the full workflow can be triggered from the CLI.
 
 ## AI Agent Critique & AI-Use Disclosure
+
 ### AI Tools & Usage Disclosure
-- Tools Used: Large Language Model Assistant (GitHub Copilot), Claude Code
-- Tasks Automated: Routine syntax refactoring, Parquet export, Markdown table formatting, PCA visualization code, and environment fixes for notebook setup.
-- Verification Performed: All generated code was executed in the local Pixi environment; file outputs (description.yml and partitions.parqut) were manually inspected and validated against terminal ls and git status checks; validated dependencies were added to environment and notebooks ran with no error.
+- **Tools Used:** Claude Code (Anthropic), GitHub Copilot (VS Code Agent Mode), and Gemini.
+- **Tasks Automated:** Initial notebook scaffolding and PyTorch training/evaluation boilerplate (`DL_1`–`DL_3`), vectorized event-grouped bootstrap and CPU inference latency benchmarking helpers, independent repository rubric auditing (`AI_logs/final_repo_review.md`), and README/report formatting.
+- **Verification Performed:** All generated code was executed locally in our WSL2 Pixi environment; data splits were verified with hard `assert` statements enforcing disjoint `event_id` sets and strict chronological boundaries; P/S waveform window indices were checked against catalog pick metadata; saved multi-seed PyTorch checkpoints were reloaded in evaluation mode to confirm numerical parity; and all final README and report metrics were cross-audited directly against executed notebook outputs.
 
 ### Critique of Agent Evaluation Report
-The full agent evaluation report is saved in AI_logs/agent_eval.md.
+The full unedited agent evaluation report is saved in `AI_logs/final_repo_review.md` (with the earlier Phase 1 dataset readiness report preserved in `AI_logs/agent_eval.md`).
 
-Upon auditing the agent's evaluation, the agent awared a score of 2 for criteria B3 (Noise) based on windowed SNR calculations in notebooks/prepare_ai_ready_data.ipynb , but this score is unsupported by the evidence. While the code calucates windowed signal-to-noise ratios, it does not separate or model instrumental sensor noise from background noise. According to the rubric, a score of 2 requires documented instrumental noise. Therefore, B3 strictly scores a 1. I identified this error by directly reading the SNR implementation in the notebook and verifying the absence of instrument response files.
+Upon auditing the agent's evaluation, the agent claimed in Section 1.2 that `notebooks/DL_1_Data_Prep.ipynb` explicitly requires `notebooks/Model_Training_Assessment.ipynb` to generate features first, and warned that later notebooks depend on untracked prerequisite artifacts from earlier notebooks. This claim is factually incorrect. By directly inspecting the data-loading and feature-extraction cells in `DL_1_Data_Prep.ipynb`, we verified that `DL_1` is completely self-contained: it reads directly from `data/clean/metadata_clean.parquet` and `data/raw/waveforms.hdf5`, computes its own waveform tensors and summary features, and saves them to `data/ai_ready/dl_prep/`. The only link to `Model_Training_Assessment.ipynb` is that `DL_3_Evaluation.ipynb` uses the tuned classical hyperparameters reported in `Model_Training_Assessment.ipynb` when refitting classical baselines (`Ridge`, `kNN`, `Random Forest`, and `HistGradientBoosting`) for side-by-side comparison.
 
-In addition, the agent cited the wrong file for A3 (Quality and Gaps) and B1 (Diversity). The agent supposedly found the instructions for how to clean the data in DATASET_SUMMARY.md, however this information is actually in `description.yml`. Conversely, the agent said it found B1 in description.yml but it was really in `prepare_ai_ready_data.ipynb`. In summary, for both of these tests the agent found the proper data within our files, however it mistakenly put the wrong source for how to find the information in the future. 
+In addition, the agent omitted our primary scientific reproducibility safeguard in Sections 1.4 and 1.5. While the review focused heavily on software-engineering wrappers (`pixi` tasks, SHA-256 checksums, and docstrings), it failed to note that both `Model_Training_Assessment.ipynb` and `DL_1_Data_Prep.ipynb` explicitly audit and reject the legacy `data/ai_ready/partitions.parquet` split—which leaked 1,230 shared earthquake events across train and test—and enforce hard assertions guaranteeing zero `event_id` overlap and strict temporal separation (`2002–May 8, 2007` development vs. `May 9, 2007–2008` test). Finally, the agent accurately identified that `README.md` lacked a top-level repository map and still displayed the Phase 1 dataset-only evaluation matrix, both of which were corrected in this update.
+
 
 ## Reflections and Future Directions
 
